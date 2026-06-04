@@ -198,7 +198,7 @@ test('should not render empty table due to missing column id property', () => {
   expect(dataCells).toHaveLength(2);
 });
 
-test('should use controlled sortOrder so clicking columns updates sort indicator', () => {
+test('should apply default descending sort on first column for rowType=column', () => {
   const sortableColumnConfigs = [
     {
       key: 'col-a',
@@ -248,13 +248,10 @@ test('should use controlled sortOrder so clicking columns updates sort indicator
     />,
   );
 
-  const columnHeaders = screen.getAllByRole('columnheader');
-  expect(columnHeaders.length).toBeGreaterThanOrEqual(3);
+  const sortHeaders = screen.getAllByTestId('sort-header');
+  expect(sortHeaders.length).toBeGreaterThanOrEqual(3);
 
-  const firstSortableHeader = columnHeaders[1];
-  expect(firstSortableHeader).toHaveAttribute('aria-sort', 'descending');
-
-  const secondSortableHeader = columnHeaders[2];
-  expect(secondSortableHeader).not.toHaveAttribute('aria-sort', 'descending');
-  expect(secondSortableHeader).not.toHaveAttribute('aria-sort', 'ascending');
+  expect(sortHeaders[1]).toHaveAttribute('aria-sort', 'descending');
+  expect(sortHeaders[2]).not.toHaveAttribute('aria-sort', 'descending');
+  expect(sortHeaders[2]).not.toHaveAttribute('aria-sort', 'ascending');
 });
