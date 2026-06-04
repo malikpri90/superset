@@ -197,3 +197,61 @@ test('should not render empty table due to missing column id property', () => {
   expect(dataRows).toHaveLength(1);
   expect(dataCells).toHaveLength(2);
 });
+
+test('should apply default descending sort on first column for rowType=column', () => {
+  const sortableColumnConfigs = [
+    {
+      key: 'col-a',
+      label: 'Column A',
+      colType: 'time',
+      bounds: [null, null],
+      comparisonType: '',
+      d3format: '',
+      timeLag: 0,
+    },
+    {
+      key: 'col-b',
+      label: 'Column B',
+      colType: 'time',
+      bounds: [null, null],
+      comparisonType: '',
+      d3format: '',
+      timeLag: 0,
+    },
+  ];
+
+  const multiColumnData = {
+    '2020-01-01 00:00:00': {
+      'SUM(sales)': 100,
+      'AVG(price)': 50,
+    },
+    '2021-01-01 00:00:00': {
+      'SUM(sales)': 200,
+      'AVG(price)': 75,
+    },
+  };
+
+  const multiRows = [
+    { label: 'SUM(sales)', metric_name: 'SUM(sales)' },
+    { label: 'AVG(price)', metric_name: 'AVG(price)' },
+  ];
+
+  render(
+    <TimeTable
+      className=""
+      height={400}
+      data={multiColumnData}
+      columnConfigs={sortableColumnConfigs}
+      rows={multiRows}
+      rowType="column"
+      url=""
+    />,
+  );
+
+  const sortHeaders = screen.getAllByTestId('sort-header');
+  expect(sortHeaders.length).toBeGreaterThanOrEqual(3);
+
+  expect(sortHeaders[1]).toHaveAttribute('aria-sort', 'descending');
+  expect(sortHeaders[2]).not.toHaveAttribute('aria-sort', 'descending');
+  expect(sortHeaders[2]).not.toHaveAttribute('aria-sort', 'ascending');
+});
